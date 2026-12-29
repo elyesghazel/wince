@@ -1,0 +1,88 @@
+[build-system]
+requires = ["hatchling>=1.27", "hatch-fancy-pypi-readme"]
+build-backend = "hatchling.build"
+
+[project]
+name = "wince"
+dynamic = ["version", "readme"]
+description = "A small open model that hears what is wrong with your audio, and when"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Elyes Ghazel" }]
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26", "onnxruntime>=1.18", "av>=14,!=19.0.0,!=19.0.1"]
+keywords = ["audio", "video", "quality", "mcp", "agents"]
+classifiers = [
+    "Environment :: Console",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Sound/Audio :: Analysis",
+]
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.2"]
+
+[project.scripts]
+wince = "wince.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.8", "scipy>=1.11"]
+train = [
+    "torch>=2.6",
+    "numpy",
+    "scipy",
+    "onnx",
+    "soundfile",
+    "beat-this @ git+https://github.com/CPJKU/beat_this",
+    "torchaudio",
+    "einops",
+    "rotary-embedding-torch",
+    "soxr",
+    "demucs",
+    "silero-vad",
+    "onnxruntime",
+]
+
+[project.urls]
+Homepage = "https://github.com/elyesghazel/wince"
+Issues = "https://github.com/elyesghazel/wince/issues"
+
+[tool.hatch.version]
+path = "src/wince/__init__.py"
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/training", "/tests", "/skills", "/CONTRIBUTING.md"]
+
+# PyPI cannot follow relative links, GitHub needs them while the repository is private
+[tool.hatch.metadata.hooks.fancy-pypi-readme]
+content-type = "text/markdown"
+fragments = [{ path = "README.md" }]
+substitutions = [
+    { pattern = 'src="(?!http)', replacement = 'src="https://raw.githubusercontent.com/elyesghazel/wince/main/' },
+    { pattern = '\]\(\.\./\.\./', replacement = '](https://github.com/elyesghazel/wince/' },
+    { pattern = '\]\((?!http|#)', replacement = '](https://github.com/elyesghazel/wince/blob/main/' },
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["training"]
+
+[tool.ruff]
+line-length = 120
+# the research scripts are replaced wholesale from the experiment folder and keep their own style
+extend-exclude = [
+    "training/faults.py",
+    "training/prep.py",
+    "training/model.py",
+    "training/train.py",
+    "training/evaluate.py",
+    "training/baseline.py",
+    "training/exam.py",
+    "training/false_alarms.py",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E731"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["wince", "faults", "model", "torch_ear"]
