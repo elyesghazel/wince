@@ -1,0 +1,23 @@
+name: New fault
+description: Something wince should learn to hear
+title: "new fault: "
+labels: ["new fault"]
+body:
+  - type: textarea
+    id: sound
+    attributes:
+      label: What it sounds like
+    validations:
+      required: true
+  - type: textarea
+    id: make
+    attributes:
+      label: How to make it on purpose
+      description: The processing that turns good audio into this fault, and what similar processing would be harmless.
+    validations:
+      required: true
+  - type: input
+    id: example
+    attributes:
+      label: Example
+      description: Link to audio you own or may share.

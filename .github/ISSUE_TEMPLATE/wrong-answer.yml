@@ -1,0 +1,40 @@
+name: Wrong answer
+description: wince missed something or flagged something that is fine
+title: "wrong answer: "
+labels: ["wrong answer"]
+body:
+  - type: input
+    id: clip
+    attributes:
+      label: Clip link
+      description: Cut to the part that matters. A zipped file attached below works too.
+    validations:
+      required: true
+  - type: textarea
+    id: said
+    attributes:
+      label: What wince said
+      description: Output of `wince --json FILE` and `wince --version`.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: hear
+    attributes:
+      label: What you hear
+    validations:
+      required: true
+  - type: input
+    id: time
+    attributes:
+      label: Time
+      placeholder: "0:07-0:11"
+    validations:
+      required: true
+  - type: checkboxes
+    id: rights
+    attributes:
+      label: Rights
+      options:
+        - label: I own this audio or may share it
+          required: true
