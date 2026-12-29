@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="304" viewBox="0 0 760 304" role="img" aria-label="wince examples/broken.mp3: 0:06.5-0:08.1  voice buried under the music  100%; 0:10.0-0:14.0  voice sounds thin or harsh  100%; 0:19.1-0:19.3  cut lands off the beat  100%">
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="304" viewBox="0 0 760 304" role="img" aria-label="wince examples/broken.mp3: 0:05.0-0:08.7  voice buried under the music  100%; 0:10.0-0:14.0  voice sounds thin or harsh  100%; 0:19.1-0:19.3  cut lands off the beat  100%">
 <rect x="1" y="1" width="758" height="302" rx="10" fill="#0d1117" stroke="#30363d" stroke-width="2"/>
-<rect x="233.0" y="70" width="58.6" height="104" rx="4" fill="#ff5c86" opacity=".14"/>
-<rect x="345.6" y="70" width="134.5" height="104" rx="4" fill="#ff5c86" opacity=".14"/>
-<rect x="631.6" y="70" width="14.3" height="104" rx="4" fill="#ff5c86" opacity=".14"/>
+<rect x="186.2" y="70" width="124.4" height="104" rx="4" fill="#ff5c86" opacity=".14"/>
+<rect x="345.6" y="70" width="133.3" height="104" rx="4" fill="#ff5c86" opacity=".14"/>
+<rect x="631.6" y="70" width="15.6" height="104" rx="4" fill="#ff5c86" opacity=".14"/>
 <rect x="32.8" y="119.9" width="2.4" height="4.1" rx="1" fill="#6e7681"/>
 <rect x="36.8" y="120.3" width="2.4" height="3.4" rx="1" fill="#6e7681"/>
 <rect x="40.8" y="120.5" width="2.4" height="3.0" rx="1" fill="#6e7681"/>
@@ -42,18 +42,18 @@
 <rect x="176.8" y="114.3" width="2.4" height="15.4" rx="1" fill="#6e7681"/>
 <rect x="180.8" y="113.8" width="2.4" height="16.5" rx="1" fill="#6e7681"/>
 <rect x="184.8" y="117.3" width="2.4" height="9.4" rx="1" fill="#6e7681"/>
-<rect x="188.8" y="115.1" width="2.4" height="13.8" rx="1" fill="#6e7681"/>
-<rect x="192.8" y="101.5" width="2.4" height="40.9" rx="1" fill="#6e7681"/>
-<rect x="196.8" y="105.8" width="2.4" height="32.3" rx="1" fill="#6e7681"/>
-<rect x="200.8" y="93.5" width="2.4" height="57.0" rx="1" fill="#6e7681"/>
-<rect x="204.8" y="99.7" width="2.4" height="44.5" rx="1" fill="#6e7681"/>
-<rect x="208.8" y="88.9" width="2.4" height="66.2" rx="1" fill="#6e7681"/>
-<rect x="212.8" y="96.7" width="2.4" height="50.7" rx="1" fill="#6e7681"/>
-<rect x="216.8" y="92.2" width="2.4" height="59.6" rx="1" fill="#6e7681"/>
-<rect x="220.8" y="89.1" width="2.4" height="65.9" rx="1" fill="#6e7681"/>
-<rect x="224.8" y="86.3" width="2.4" height="71.3" rx="1" fill="#6e7681"/>
-<rect x="228.8" y="106.4" width="2.4" height="31.2" rx="1" fill="#6e7681"/>
-<rect x="232.8" y="116.1" width="2.4" height="11.8" rx="1" fill="#6e7681"/>
+<rect x="188.8" y="115.1" width="2.4" height="13.8" rx="1" fill="#ff5c86"/>
+<rect x="192.8" y="101.5" width="2.4" height="40.9" rx="1" fill="#ff5c86"/>
+<rect x="196.8" y="105.8" width="2.4" height="32.3" rx="1" fill="#ff5c86"/>
+<rect x="200.8" y="93.5" width="2.4" height="57.0" rx="1" fill="#ff5c86"/>
+<rect x="204.8" y="99.7" width="2.4" height="44.5" rx="1" fill="#ff5c86"/>
+<rect x="208.8" y="88.9" width="2.4" height="66.2" rx="1" fill="#ff5c86"/>
+<rect x="212.8" y="96.7" width="2.4" height="50.7" rx="1" fill="#ff5c86"/>
+<rect x="216.8" y="92.2" width="2.4" height="59.6" rx="1" fill="#ff5c86"/>
+<rect x="220.8" y="89.1" width="2.4" height="65.9" rx="1" fill="#ff5c86"/>
+<rect x="224.8" y="86.3" width="2.4" height="71.3" rx="1" fill="#ff5c86"/>
+<rect x="228.8" y="106.4" width="2.4" height="31.2" rx="1" fill="#ff5c86"/>
+<rect x="232.8" y="116.1" width="2.4" height="11.8" rx="1" fill="#ff5c86"/>
 <rect x="236.8" y="102.0" width="2.4" height="40.0" rx="1" fill="#ff5c86"/>
 <rect x="240.8" y="116.7" width="2.4" height="10.6" rx="1" fill="#ff5c86"/>
 <rect x="244.8" y="89.6" width="2.4" height="64.7" rx="1" fill="#ff5c86"/>
@@ -67,11 +67,11 @@
 <rect x="276.8" y="96.2" width="2.4" height="51.6" rx="1" fill="#ff5c86"/>
 <rect x="280.8" y="87.2" width="2.4" height="69.6" rx="1" fill="#ff5c86"/>
 <rect x="284.8" y="98.2" width="2.4" height="47.6" rx="1" fill="#ff5c86"/>
-<rect x="288.8" y="102.7" width="2.4" height="38.5" rx="1" fill="#6e7681"/>
-<rect x="292.8" y="97.3" width="2.4" height="49.3" rx="1" fill="#6e7681"/>
-<rect x="296.8" y="88.0" width="2.4" height="67.9" rx="1" fill="#6e7681"/>
-<rect x="300.8" y="91.4" width="2.4" height="61.2" rx="1" fill="#6e7681"/>
-<rect x="304.8" y="98.9" width="2.4" height="46.2" rx="1" fill="#6e7681"/>
+<rect x="288.8" y="102.7" width="2.4" height="38.5" rx="1" fill="#ff5c86"/>
+<rect x="292.8" y="97.3" width="2.4" height="49.3" rx="1" fill="#ff5c86"/>
+<rect x="296.8" y="88.0" width="2.4" height="67.9" rx="1" fill="#ff5c86"/>
+<rect x="300.8" y="91.4" width="2.4" height="61.2" rx="1" fill="#ff5c86"/>
+<rect x="304.8" y="98.9" width="2.4" height="46.2" rx="1" fill="#ff5c86"/>
 <rect x="308.8" y="93.1" width="2.4" height="57.8" rx="1" fill="#6e7681"/>
 <rect x="312.8" y="110.6" width="2.4" height="22.9" rx="1" fill="#6e7681"/>
 <rect x="316.8" y="89.9" width="2.4" height="64.2" rx="1" fill="#6e7681"/>
@@ -114,7 +114,7 @@
 <rect x="464.8" y="118.3" width="2.4" height="7.5" rx="1" fill="#ff5c86"/>
 <rect x="468.8" y="117.4" width="2.4" height="9.3" rx="1" fill="#ff5c86"/>
 <rect x="472.8" y="119.2" width="2.4" height="5.5" rx="1" fill="#ff5c86"/>
-<rect x="476.8" y="116.3" width="2.4" height="11.3" rx="1" fill="#ff5c86"/>
+<rect x="476.8" y="116.3" width="2.4" height="11.3" rx="1" fill="#6e7681"/>
 <rect x="480.8" y="116.7" width="2.4" height="10.5" rx="1" fill="#6e7681"/>
 <rect x="484.8" y="118.5" width="2.4" height="7.0" rx="1" fill="#6e7681"/>
 <rect x="488.8" y="118.8" width="2.4" height="6.5" rx="1" fill="#6e7681"/>
@@ -179,7 +179,7 @@
 <rect x="724.8" y="118.1" width="2.4" height="7.8" rx="1" fill="#6e7681"/>
 <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17" fill="#e6edf3" style="white-space:pre">
 <text x="32" y="44"><tspan fill="#8b949e">$ </tspan>wince examples/broken.mp3</text>
-<text x="32" y="212" xml:space="preserve"><tspan fill="#ff5c86">0:06.5-0:08.1</tspan>  voice buried under the music  <tspan fill="#8b949e">100%</tspan></text>
+<text x="32" y="212" xml:space="preserve"><tspan fill="#ff5c86">0:05.0-0:08.7</tspan>  voice buried under the music  <tspan fill="#8b949e">100%</tspan></text>
 <text x="32" y="242" xml:space="preserve"><tspan fill="#ff5c86">0:10.0-0:14.0</tspan>  voice sounds thin or harsh  <tspan fill="#8b949e">100%</tspan></text>
 <text x="32" y="272" xml:space="preserve"><tspan fill="#ff5c86">0:19.1-0:19.3</tspan>  cut lands off the beat  <tspan fill="#8b949e">100%</tspan></text>
 </g></svg>

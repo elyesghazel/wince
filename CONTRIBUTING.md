@@ -47,8 +47,8 @@ Data goes into `$WINCE_DATA/dl` (default `~/work/wince/dl`):
 | `dev-other.tar.gz`, `test-other.tar.gz` | https://www.openslr.org/60/ (LibriTTS, rougher recordings) |
 | `thorsten-de_v02.tgz` | https://www.openslr.org/95/ (Thorsten-Voice, German) |
 
-`prep.py` fetches the songs itself: only the freely licensed ones, 7 GB out of 93. All in all that is about 20 GB of
-downloads and 25 GB of prepared audio. `prep.py` also needs `ffmpeg` on the PATH.
+`prep.py` fetches the songs itself: only the freely licensed ones, 7 GB out of 93. All in all that is about 23 GB of
+downloads and 26 GB of prepared audio. `prep.py` also needs `ffmpeg` on the PATH.
 
 Licence rule: train only on audio whose licence lets you redistribute the weights: CC BY, CC0 or public domain.
 No NC, no ND. `prep.py` filters FMA this way and uses share-alike songs for testing only.
@@ -61,7 +61,7 @@ training/run.sh export.py ~/work/wince/runs/mine/ear.pt ~/work/wince/runs/mine/l
 ```
 
 One RTX 3060 uses about 6 GB of its memory and runs 3 training steps per second, so the default 20,000 steps take two hours.
-The shipped model had about two and a half hours.
+The shipped model had three such runs: 16,000 steps from zero, then 12,000 and 13,000 more on more varied audio.
 The loader starts 13 worker processes.
 
 ### Continue from the shipped model

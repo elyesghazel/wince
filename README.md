@@ -23,7 +23,7 @@ voice. wince listens to the finished file and answers with a fault and a time, s
 | `harsh` | the voice is thin or piercing |
 | `offbeat` | a cut makes the music lose its beat |
 
-Three faults, on purpose. [More are planned](#roadmap), and [you can teach it one](CONTRIBUTING.md#teach-wince-a-new-fault).
+Only three so far. [More are planned](#roadmap), and [you can teach it one](CONTRIBUTING.md#teach-wince-a-new-fault).
 
 ## Use it
 
@@ -32,8 +32,8 @@ uvx wince video.mp4            # run it once, without installing
 pip install wince              # or keep it
 ```
 
-Any audio or video file works. Several files at once too. The exit code is `0` for clean, `1` for faults found and `2`
-for a file that could not be read, so it fits into a script or a CI job.
+Any audio or video file works, several at once too. The exit code is `0` for clean, `1` for faults found and `2` for a file
+that is silent or could not be read, so it fits into a script or a CI job.
 
 `examples/broken.mp3` is the clip from the picture. `examples/clean.mp3` is the same mix without the mistakes.
 
@@ -67,18 +67,21 @@ Tested on 3,000 clips made from songs and voices that were never used for traini
 
 | | wince | existing tools |
 |---|---|---|
-| buried voice caught | **88 %** | 5 % |
-| harsh voice caught | **98 %** | 56 % |
-| cut off the beat caught | **82 %** | 24 % |
-| good clips flagged by mistake | **5.8 %** | 8.6 % |
+| buried voice caught | **99.4%** | 3.2% |
+| harsh voice caught | **98.0%** | 49.7% |
+| cut off the beat caught | **80.3%** | 27.5% |
+| good clips flagged by mistake | **4.1%** | 6.7% |
 
 "Existing tools" is [a script](training/baseline.py) that combines Demucs, Silero VAD, a beat tracker and a brightness
-measurement. It only has to say whether a clip has the fault, wince also has to name the right moment. Someone who tunes
-that script for longer will get more out of it.
+measurement, on 1,000 of these clips. It only has to say whether, wince also has to say roughly when. The tools do hear
+something: given one broken and one good clip, they pick the broken one 86 to 92% of the time, wince 98 to 99.9%. They
+just raise too many false alarms once the limit is set to catch more.
 
-These clips were broken by the same program that made the training clips, so this is the easy test. On 24 finished
-videos, 26 minutes in all, wince reported something 25 times. Nobody has checked those by ear yet, so read that as the
-upper limit for false alarms: about one every minute.
+These clips were broken by the same program that made the training clips, so this is the easy test. The harder one is
+finished videos, where a finding is probably a false alarm:
+
+- 18 videos kept aside until the end, 11 minutes: **nothing reported**
+- 24 videos looked at while building wince, 26 minutes: 20 reports, all in 7 of them. Not checked by ear yet.
 
 ## Limits
 

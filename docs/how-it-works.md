@@ -62,7 +62,7 @@ The limit for each fault is set on validation clips: at most 1.5% of the good on
 
 ## What it was trained on
 
-- **Music:** 1,556 songs from the [Free Music Archive dataset](https://github.com/mdeff/fma), only CC BY, CC0 and public
+- **Music:** 4,898 songs from the [Free Music Archive dataset](https://github.com/mdeff/fma), only CC BY, CC0 and public
   domain. Credits: [`training/MUSIC-CREDITS.tsv`](../training/MUSIC-CREDITS.tsv).
 - **Speech:** [LibriTTS-R](https://www.openslr.org/141/) and [LibriTTS](https://www.openslr.org/60/) (CC BY 4.0),
   [Thorsten-Voice](https://www.openslr.org/95/) (CC0, German).
