@@ -16,20 +16,25 @@ linted.
 
 The main way to contribute. Open a "new fault" issue first if you are unsure it can be made on purpose.
 
-1. Add the name to `FAULTS` in `training/faults.py` and in `src/wince/ear.py`, and its sentence to `MESSAGES` in
-   `ear.py`.
+1. Add the name to `FAULTS` in `training/faults.py`. The package keeps working: it takes its fault list from the model it
+   ships.
 2. In `training/faults.py`, write one function that breaks good audio this way (see `harsh_eq`).
 3. Write its harmless twin (see `harmless_eq`): the same processing, without it being a fault. Without the twin the
    model learns "was edited" and not the fault.
 4. Wire both into `make()` and set the labels only where the fault can be heard. Use `IGNORE` for borderline frames.
-5. Give it a weight in `WEIGHT` in `training/train.py`. A short fault such as a click needs a high one, and `slack` in
-   `hit()` in `training/evaluate.py`.
+5. Give it a weight in `WEIGHT` in `training/train.py`. If the fault lasts only a moment, such as a click, give it a high
+   weight, add it to `MOMENTS` in `src/wince/ear.py` (all other faults are averaged over a second), and allow it some
+   slack in `hit()` in `training/evaluate.py`.
 6. Add a test in `tests/test_faults.py` on a signal you can compute by hand: the function breaks it, the twin does
    not.
-7. Train from zero (`--start` needs an unchanged fault list), then run `evaluate.py`. The bar per fault is 8 of 10
-   broken clips caught, with at most 1 in 20 good clips flagged.
-8. Export, add the fault to the table in `skills/wince/SKILL.md`, and open a pull request with the output of
-   `evaluate.py`. Attach the `ear.pt`, or link to it.
+
+**No GPU? Open the pull request now.** Someone else can train it. With a GPU:
+
+7. Train from zero (`--start` needs an unchanged fault list), then run `evaluate.py`. It has to print PASS: 8 of 10 broken
+   clips caught per fault, at most 1 in 20 good clips flagged.
+8. Add a sentence for it to `MESSAGES` in `src/wince/ear.py` and run `export.py`. List the fault in `README.md`,
+   `skills/wince/SKILL.md` and the `listen` docstring in `src/wince/mcp.py`.
+9. Put the output of `evaluate.py` into the pull request and attach the `ear.pt`, or link to it.
 
 ## Train it yourself
 
@@ -55,7 +60,8 @@ training/run.sh evaluate.py mine        # also writes limits.json next to the we
 training/run.sh export.py ~/work/wince/runs/mine/ear.pt ~/work/wince/runs/mine/limits.json
 ```
 
-One RTX 3060 uses about 6 GB of its memory and runs 3 training steps per second. The shipped model took about two and a half hours.
+One RTX 3060 uses about 6 GB of its memory and runs 3 training steps per second, so the default 20,000 steps take two hours.
+The shipped model had about two and a half hours.
 The loader starts 13 worker processes.
 
 ### Continue from the shipped model

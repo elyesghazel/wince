@@ -8,7 +8,7 @@ file -> mono 24 kHz -> log-mel picture -> small network -> 25 scores per second 
 
 There is no public collection of badly mixed audio with the exact time of every mistake. So wince makes its own:
 it takes good recordings and breaks them on purpose. The program did the damage, so it knows what is wrong and when,
-down to the frame. Every training clip is new; nothing is ever shown twice.
+down to the frame. The clips are made while it trains, so it never gets the same one twice.
 
 A network trained this way likes to cheat. It learns "this was edited" instead of "this sounds bad". Every fault
 therefore has a **harmless twin** that goes through the same processing:
@@ -17,7 +17,7 @@ therefore has a **harmless twin** that goes through the same processing:
 |---|---|---|
 | `buried` | voice 2 to 12 dB under the music, in the range where speech is understood | the same mix with the voice 7 to 24 dB over it, music that swells in pauses, starts late or fades out |
 | `harsh` | an EQ that removes the body and lifts 2-6 kHz until the voice ends up piercing | the same EQ used with care, or one that makes the voice dull or boomy |
-| `offbeat` | a cut after which the beat is off by 20 to 80 % | a cut that skips or repeats whole bars, with the same crossfade |
+| `offbeat` | a cut after which the beat is off by 20 to 80% | a cut that skips or repeats whole bars, with the same crossfade |
 
 What counts for `harsh` is how the voice ends up, not how far a knob was turned. The first version got this wrong: its
 training voices were audiobooks, which are dull, so it called ordinary bright video voices harsh. The limit now comes
@@ -27,7 +27,7 @@ Clips between good and bad are left out of the training: 7 dB is fine, -2 dB is 
 
 ## Hearing a cut that is off the beat
 
-A normal network did badly here. It caught 3 % of the cuts while hardly ever raising a false alarm, and a
+A normal network did badly here. It caught 3% of the cuts while hardly ever raising a false alarm, and a
 beat tracker with a hand-written rule was not much better.
 
 The fix is one small part of the network, `Seam` in [`training/model.py`](../training/model.py). For every moment it asks:
@@ -57,7 +57,8 @@ While training, the network also taps along: it predicts where the beats are. Th
 2.6 million weights, 10 MB as ONNX, runs on a CPU. Long files are read in overlapping 12 s windows, so memory use
 stays flat.
 
-The limit for each fault is set on validation clips so that only 1.5 % of good ones go over it.
+The limit for each fault is set on validation clips: at most 1.5% of the good ones may go over it, and it is never below
+0.5.
 
 ## What it was trained on
 
