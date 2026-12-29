@@ -129,7 +129,8 @@ def beats(items):
     # 40 log-spaced sine and cosine pairs are enough to see when something starts
     t = np.arange(1024) / SR
     dft = (np.hanning(1024)[:, None] * np.exp(-2j * np.pi * np.geomspace(60, 9000, 40) * t[:, None]) / 512).astype(np.complex64)
-    for k, it in enumerate(items):
+
+    def one(it):
         x = flat[it["at"] : it["at"] + it["n"]].astype(np.float32) / 32768
         with torch.inference_mode():
             b, _ = find(x, SR)
@@ -143,8 +144,11 @@ def beats(items):
         it["punch"] = round(float(np.mean([rise[i - 1 : i + 2].max() for i in at]) / (rise.mean() + 1e-9)), 2) if len(b) else 0
         it["steady"] = bool(even and it["punch"] > 1.8)
         it["beats"] = [round(float(t), 3) for t in b]
-        if k % 500 == 0:
-            print("beats", k, flush=True)
+
+    with ThreadPoolExecutor(8) as ex:
+        for k, _ in enumerate(ex.map(one, items)):
+            if k % 500 == 0:
+                print("beats", k, flush=True)
 
 
 def speech():

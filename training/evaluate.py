@@ -33,8 +33,8 @@ if __name__ == "__main__":
 
     val = [(probs(net, x), y) for x, y in build("val", 11, 3000)]
     limits = {}
-    for k, name in enumerate(FAULTS):          # 1.5 % false alarms per fault, so under 5 % together, and never less than "more likely than not"
-        limits[name] = max(0.5, float(np.quantile([p[:, k].max() for p, y in val if good(y)], 0.985)))
+    for k, name in enumerate(FAULTS):          # 4.5 % false alarms together, and never less than "more likely than not"
+        limits[name] = max(0.5, float(np.quantile([p[:, k].max() for p, y in val if good(y)], 1 - 0.045 / len(FAULTS))))
     (run / "limits.json").write_text(json.dumps(limits))
 
     test, top = [], []

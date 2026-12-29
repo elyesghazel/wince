@@ -14,6 +14,7 @@ import numpy as np
 import onnxruntime
 import torch
 
+from faults import FAULTS
 from model import Ear
 from wince import ear
 
@@ -26,7 +27,7 @@ class FromMel(torch.nn.Module):
         self.net = net
 
     def forward(self, mel):
-        return self.net.from_mel(mel)[..., : len(ear.FAULTS)].sigmoid()
+        return self.net.from_mel(mel)[..., : len(FAULTS)].sigmoid()
 
 
 def check_clips():
@@ -41,7 +42,9 @@ def check_clips():
 
 def main(checkpoint, limits_file, weights=None):
     limits = json.loads(Path(limits_file).read_text())
-    limits = {name: float(limits[name]) for name in ear.FAULTS}
+    limits = {name: float(limits[name]) for name in FAULTS}
+    missing = set(FAULTS) - set(ear.MESSAGES)
+    assert not missing, f"add a sentence for {missing} to MESSAGES in src/wince/ear.py"
     net = Ear()
     net.load_state_dict(torch.load(checkpoint, map_location="cpu", weights_only=True))
     net.eval()
@@ -62,15 +65,16 @@ def main(checkpoint, limits_file, weights=None):
             output_names=["probs"],
             dynamic_axes={"mel": {0: "batch"}, "probs": {0: "batch"}},
             opset_version=17,
+            do_constant_folding=False,  # else every index table is written out, 5 MB of them
             dynamo=False,
         )
         session = onnxruntime.InferenceSession(str(onnx_file), providers=["CPUExecutionProvider"])
         clips = check_clips()
         with torch.inference_mode():
-            want = net(torch.from_numpy(np.stack(clips)))[..., : len(ear.FAULTS)].sigmoid().numpy()
+            want = net(torch.from_numpy(np.stack(clips)))[..., : len(FAULTS)].sigmoid().numpy()
         got = session.run(["probs"], {"mel": np.stack([ear.log_mel(x) for x in clips])})[0]
         worst = float(np.abs(want - got).max())
-        assert got.shape == (len(clips), ear.WINDOW // ear.HOP, len(ear.FAULTS)), got.shape
+        assert got.shape == (len(clips), ear.WINDOW // ear.HOP, len(FAULTS)), got.shape
         assert worst < 1e-3, f"torch and onnx differ by {worst}"
         OUT.mkdir(exist_ok=True)
         shutil.copy(onnx_file, OUT / "ear.onnx")

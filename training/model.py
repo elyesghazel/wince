@@ -24,15 +24,9 @@ class Seam(nn.Module):
     agree. After an off-beat cut the pairs across the seam peak at the wrong gaps.
     """
 
-    def __init__(self, width, frames=600, gaps=100, reach=200, bands=16):
+    def __init__(self, width, gaps=100, reach=200, bands=16):
         super().__init__()
-        self.bands, self.gaps = bands, gaps
-        t, g = torch.arange(frames)[:, None], torch.arange(1, gaps + 1)[None]
-        inside = lambda i: i.expand(frames, gaps).clamp(0, frames)
-        # pairs (u, u + gap) summed between two rows of a running total: across the seam, before it, after it
-        spans = [(inside(a), inside(b)) for a, b in ((t - g, t), (t - reach, t - g), (t, t + reach - g))]
-        self.register_buffer("rows", torch.stack([torch.stack(s) for s in spans]), persistent=False)
-        self.register_buffer("count", torch.stack([(b - a).clamp(min=1).float() for a, b in spans]), persistent=False)
+        self.bands, self.gaps, self.reach = bands, gaps, reach
         self.pick = nn.Linear(width, bands)
         self.look = nn.Sequential(
             nn.Conv2d(6, 32, (3, 5), padding=(1, 2)), nn.BatchNorm2d(32), nn.GELU(), nn.MaxPool2d((1, 2)),
@@ -46,7 +40,11 @@ class Seam(nn.Module):
         later = nn.functional.pad(e, (0, 0, 0, self.gaps))[:, torch.arange(e.shape[1], device=e.device)[:, None] + gap + 1]
         alike = (later @ e[..., None])[..., 0]                                     # [batch, time, gap]
         total = nn.functional.pad(alike.cumsum(1), (0, 0, 1, 0))
-        return torch.stack([total[:, b, gap] - total[:, a, gap] for a, b in self.rows], 1) / self.count
+        t, g = torch.arange(e.shape[1], device=e.device)[:, None], gap + 1
+        inside = lambda i: (i + 0 * g).clamp(0, e.shape[1])
+        # pairs (u, u + g) summed between two rows of the running total: across the seam, before it, after it
+        spans = [(inside(a), inside(b)) for a, b in ((t - g, t), (t - self.reach, t - g), (t, t + self.reach - g))]
+        return torch.stack([(total[:, b, gap] - total[:, a, gap]) / (b - a).clamp(min=1) for a, b in spans], 1)
 
     def forward(self, h, m):
         # what starts right now, in 16 bands of the plain spectrogram, plus 16 learned views of it
