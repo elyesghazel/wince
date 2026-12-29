@@ -1,7 +1,8 @@
-"""wince FILE... : exit 0 clean, 1 faults found, 2 could not read."""
+"""wince FILE... : exit 0 clean, 1 faults found, 2 could not be judged."""
 
 import argparse
 import json
+import os
 import sys
 from dataclasses import asdict
 
@@ -32,12 +33,14 @@ def main(argv=None):
     p = argparse.ArgumentParser(
         prog="wince",
         description="Say what sounds wrong in audio or video files, and when.",
-        epilog="'wince mcp' starts the MCP server. Exit code: 0 clean, 1 faults found, 2 could not read.",
+        epilog="'wince mcp' starts the MCP server. Exit code: 0 clean, 1 faults found, 2 unreadable or silent.",
     )
     p.add_argument("files", nargs="+", metavar="FILE")
     p.add_argument("--json", action="store_true", help="print a JSON array, one object per file")
     p.add_argument("--version", action="version", version=f"wince {__version__}")
     a = p.parse_args(argv)
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(errors="backslashreplace")  # a file name can hold anything
 
     out, code = [], 0
     for path in a.files:
@@ -60,5 +63,15 @@ def main(argv=None):
     return code
 
 
+def run():
+    try:
+        code = main()
+        sys.stdout.flush()
+    except BrokenPipeError:  # wince ... | head
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        code = 2
+    sys.exit(code)
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    run()

@@ -32,5 +32,5 @@ jobs:
           uv venv "$RUNNER_TEMP/venv"
           uv pip install --python "$RUNNER_TEMP/venv" dist/*.whl
           cd "$RUNNER_TEMP"
-          venv/bin/python -c 'import wave; w = wave.open("s.wav", "wb"); w.setparams((1, 2, 16000, 0, "NONE", "")); w.writeframes(bytes(64000))'
-          venv/bin/wince s.wav
+          venv/bin/wince "$GITHUB_WORKSPACE/examples/clean.mp3"
+          ! venv/bin/wince "$GITHUB_WORKSPACE/examples/broken.mp3"

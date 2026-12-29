@@ -11,7 +11,7 @@ Run it on the final export, not on stems:
 wince --json out.mp4        # or without installing: uvx wince --json out.mp4
 ```
 
-Exit code 0: nothing heard. 1: faults found. 2: the file could not be read (message on stderr).
+Exit code 0: nothing heard. 1: faults found. 2: the file is silent or could not be read (reason in `error`).
 With the MCP server (`wince mcp`), call the tool `listen(path)` instead.
 
 Each fault has `fault`, `start`, `end` (seconds), `confidence` and `message`.

@@ -16,12 +16,13 @@ WINDOW = 12 * SR
 STEP = WINDOW // 2
 MELS = 96
 N_FFT = 1024
-FAULTS = ("buried", "harsh", "offbeat")
+# which faults there are, and in what order, comes with the model: model/limits.json
 MESSAGES = {
     "buried": "voice buried under the music",
     "harsh": "voice sounds thin or harsh",
     "offbeat": "cut lands off the beat",
 }
+MOMENTS = {"offbeat"}  # faults that last a moment. All others are judged over a second, not over one syllable
 SILENT = 1e-3  # peak of -60 dBFS
 MODEL = Path(__file__).parent / "model"
 # before 19, PyAV fails on a tag that is not UTF-8 unless told otherwise; 19 dropped the argument
@@ -45,7 +46,7 @@ def decode(path):
     """Mono 24 kHz float32 chunks of at least STEP samples (the last one may be shorter)."""
     path = os.fspath(path)
     if not os.path.isfile(path):
-        raise ReadError("no such file")
+        raise ReadError("not a file" if os.path.exists(path) else "no such file")
     if not os.path.getsize(path):
         raise ReadError("empty file")
     held, size, total = [], 0, 0
@@ -131,18 +132,17 @@ def probs(infer, chunks):
     size = WINDOW // HOP
     ramp = np.minimum(np.arange(size) + 1, np.arange(size)[::-1] + 1)[:, None] / size  # trust the middle most
     rows = max(n, WINDOW) // HOP
-    total, weight = np.zeros((rows, len(FAULTS))), np.zeros((rows, 1))
+    total, weight = np.zeros((rows, done[0][1].shape[1])), np.zeros((rows, 1))
     for first, p in done:
         total[first : first + size] += p * ramp
         weight[first : first + size] += ramp
     return (total / np.maximum(weight, 1e-9))[: max(1, n // HOP)], n
 
 
-def smooth(p):
-    """A voice is judged over a second, not over one syllable. A cut is a single moment and stays as it is."""
+def smooth(p, names):
     p = p.copy()
-    for k, name in enumerate(FAULTS):
-        if name != "offbeat":
+    for k, name in enumerate(names):
+        if name not in MOMENTS:
             p[:, k] = np.convolve(np.pad(p[:, k], FPS // 2, mode="edge"), np.ones(FPS) / FPS, "valid")
     return p
 
@@ -150,7 +150,7 @@ def smooth(p):
 def events(p, limits):
     """Stretches above the limit. Gaps under half a second are one stretch."""
     found = []
-    for k, name in enumerate(FAULTS):
+    for k, name in enumerate(limits):
         hot = np.flatnonzero(p[:, k] > limits[name])
         for group in np.split(hot, np.flatnonzero(np.diff(hot) > FPS // 2) + 1) if len(hot) else []:
             found.append(
@@ -176,15 +176,27 @@ def _model():
 
 
 def _infer(x):
+    session, limits = _model()
     if np.abs(x).max() < SILENT:  # the model never heard silence and would guess
-        return np.zeros((WINDOW // HOP, len(FAULTS)))
-    return _model()[0].run(["probs"], {"mel": log_mel(x)[None]})[0][0]
+        return np.zeros((WINDOW // HOP, len(limits)))
+    return session.run(["probs"], {"mel": log_mel(x)[None]})[0][0]
 
 
 def hear(path):
     """(duration in seconds, faults). Raises ReadError."""
-    p, n = probs(_infer, decode(path))
-    return round(n / SR, 2), events(smooth(p), _model()[1])
+    peak = 0.0
+
+    def chunks():
+        nonlocal peak
+        for x in decode(path):
+            peak = max(peak, float(np.abs(x).max()))
+            yield x
+
+    p, n = probs(_infer, chunks())
+    if peak < SILENT:
+        raise ReadError("it is silent")
+    limits = _model()[1]
+    return round(n / SR, 2), events(smooth(p, limits), limits)
 
 
 def listen(path) -> list[Fault]:

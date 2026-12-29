@@ -1,4 +1,8 @@
 import json
+import os
+import subprocess
+import sys
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -7,6 +11,7 @@ from wince import Fault, ReadError, ear, listen
 from wince.cli import clock, main, span
 
 SR, HOP, W = ear.SR, ear.HOP, ear.WINDOW
+NAMES = ("buried", "harsh", "offbeat")
 
 
 def loud(window):
@@ -62,10 +67,10 @@ def test_window_starts():
 def test_smooth():
     p = np.zeros((200, 3))
     p[100] = 1  # one frame: a cut keeps it, a voice is averaged over the second around it
-    q = ear.smooth(p)
+    q = ear.smooth(p, NAMES)
     assert q[100, 2] == 1 and q[99, 2] == 0
     assert np.allclose(q[88:113, :2], 1 / 25) and not q[:88, :2].any() and not q[113:, :2].any()
-    assert np.allclose(ear.smooth(np.ones((3, 3))), 1)  # shorter than the second
+    assert np.allclose(ear.smooth(np.ones((3, 3)), NAMES), 1)  # shorter than the second
 
 
 def test_events_merge():
@@ -75,7 +80,7 @@ def test_events_merge():
     p[60:70, 0] = 0.92  # 0.84 s gap: a new one
     p[5:8, 2] = 0.97
     p[150:160, 1] = 0.9  # not above the limit
-    found = ear.events(p, dict.fromkeys(ear.FAULTS, 0.9))
+    found = ear.events(p, dict.fromkeys(NAMES, 0.9))
     assert [(f.fault, f.start, f.end, f.confidence) for f in found] == [
         ("offbeat", 0.2, 0.32, 0.97),
         ("buried", 0.4, 1.6, 0.99),
@@ -138,7 +143,7 @@ def test_shipped_model():
     session, limits = ear._model()
     out = session.run(["probs"], {"mel": np.zeros((2, 96, 1200), np.float32)})[0]
     assert out.shape == (2, 300, 3) and (out >= 0).all() and (out <= 1).all()
-    assert set(limits) == set(ear.FAULTS)
+    assert len(limits) == 3 and set(limits) <= set(ear.MESSAGES), "every fault needs a sentence in MESSAGES"
 
 
 @pytest.mark.parametrize(
@@ -168,7 +173,8 @@ def test_short(write, tone, seconds):
 
 
 def test_silence(write):
-    assert listen(write("q.wav", np.zeros(30 * SR, np.float32))) == []
+    with pytest.raises(ReadError, match="silent"):  # a render without sound is no good mix
+        listen(write("q.wav", np.zeros(30 * SR, np.float32)))
 
 
 def test_name_with_colon(write, tone):
@@ -216,9 +222,25 @@ def heard(monkeypatch):
     monkeypatch.setattr(ear, "_infer", infer)
 
 
-def test_cli_clean(write, capsys):
-    assert main([str(write("q.wav", np.zeros(SR, np.float32)))]) == 0
+EXAMPLES = Path(__file__).parents[1] / "examples"
+
+
+def test_examples(capsys):
+    assert main([str(EXAMPLES / "clean.mp3")]) == 0
     assert capsys.readouterr().out == "nothing wrong heard\n"
+    found = listen(EXAMPLES / "broken.mp3")
+    made = {"buried": (5.2, 9.4), "harsh": (10, 14), "offbeat": (19.0, 19.4)}  # examples/README.md
+    assert [f.fault for f in found] == list(made)
+    assert all(f.start < made[f.fault][1] and f.end > made[f.fault][0] for f in found)
+
+
+def test_cli_odd_name(heard, write, tone):
+    """A name that is not valid text must not look like a finding, and a closed pipe is no traceback."""
+    path = os.fsencode(write("a.wav", tone(1)))
+    odd = os.path.join(os.path.dirname(path), b"bad\xff.wav")
+    os.rename(path, odd)
+    r = subprocess.run([sys.executable, "-m", "wince.cli", odd, b"missing.wav"], capture_output=True)
+    assert r.returncode == 2 and rb"bad\udcff.wav" in r.stdout and b"Traceback" not in r.stderr
 
 
 def test_cli_faults(write, tone, heard, capsys):
@@ -260,3 +282,10 @@ def test_broken_tag(write, tone):
     data = path.read_bytes() + b"LIST" + len(info).to_bytes(4, "little") + info
     path.write_bytes(data[:4] + (len(data) - 8).to_bytes(4, "little") + data[8:])
     assert listen(path) is not None
+
+
+def test_mcp_answers_with_the_reason():
+    from wince.mcp import listen as tool
+
+    assert tool("~/missing.wav") == {"file": os.path.expanduser("~/missing.wav"), "error": "no such file"}
+    assert [f["fault"] for f in tool(str(EXAMPLES / "broken.mp3"))["faults"]] == ["buried", "harsh", "offbeat"]

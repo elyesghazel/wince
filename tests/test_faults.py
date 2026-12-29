@@ -2,8 +2,7 @@
 
 import numpy as np
 
-from faults import BEAT, FAULTS, FPS, IGNORE, SR, brightness, cut, harmless_eq, harsh_eq, make
-from wince import ear
+from faults import BEAT, FPS, IGNORE, SR, brightness, cut, harmless_eq, harsh_eq, make
 
 
 def clicks(period, seconds=30):
@@ -72,8 +71,3 @@ def test_make():
         assert (y[gap, :2] <= 0).all()  # nobody speaks there: no voice fault
         seen += (y == 1).any(0)
     assert (seen > 30).all(), seen
-
-
-def test_fault_names_match_the_package():
-    assert tuple(FAULTS) == ear.FAULTS, "add the fault to FAULTS in both training/faults.py and src/wince/ear.py"
-    assert set(ear.MESSAGES) == set(ear.FAULTS), "every fault needs a line in MESSAGES in src/wince/ear.py"
