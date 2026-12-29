@@ -66,7 +66,7 @@ The loader starts 13 worker processes.
 
 ### Continue from the shipped model
 
-Download `ear.pt` from the release page of this repository, then:
+Download `ear.pt` from the release page into the repository folder, then:
 
 ```sh
 training/run.sh train.py --start ear.pt --name mine
