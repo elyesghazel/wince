@@ -52,7 +52,7 @@ path = "src/wince/__init__.py"
 [tool.hatch.build.targets.sdist]
 include = ["/src", "/training", "/tests", "/skills", "/CONTRIBUTING.md"]
 
-# PyPI cannot follow relative links, GitHub needs them while the repository is private
+# PyPI cannot follow relative links
 [tool.hatch.metadata.hooks.fancy-pypi-readme]
 content-type = "text/markdown"
 fragments = [{ path = "README.md" }]
