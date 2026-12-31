@@ -289,3 +289,12 @@ def test_mcp_answers_with_the_reason():
 
     assert tool("~/missing.wav") == {"file": os.path.expanduser("~/missing.wav"), "error": "no such file"}
     assert [f["fault"] for f in tool(str(EXAMPLES / "broken.mp3"))["faults"]] == ["buried", "harsh", "offbeat"]
+
+
+def test_registry_entry_matches_the_package():
+    from wince import __version__
+
+    root = Path(__file__).parent.parent
+    entry = json.loads((root / "server.json").read_text())
+    assert entry["version"] == entry["packages"][0]["version"] == __version__
+    assert f"<!-- mcp-name: {entry['name']} -->" in (root / "README.md").read_text()

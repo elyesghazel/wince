@@ -51,6 +51,7 @@ for fault in listen("video.mp4"):
 **Any agent with a shell:** `wince --json video.mp4`. Copy [`skills/wince`](skills/wince/SKILL.md) into your skills folder
 and it knows when to run it and how to fix what comes back.
 
+<!-- mcp-name: io.github.elyesghazel/wince -->
 **MCP:** one tool, `listen(path)`.
 
 ```sh
